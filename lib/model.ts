@@ -1,4 +1,4 @@
-// Senja Signal Radar model: peer-fitted value x fitted token odds.
+// Dusk Signal Radar model: peer-fitted value x fitted token odds.
 // Board rule is the house rule read broadly (758 = 198 ranked + 416 live-token + 144 set aside).
 export type Protocol = { slug:string; name:string; category:string|null; chains:string[]; tvl_usd:number; change_7d:number|null; mcap_usd:number|null; listed_at:string|null; gecko_id:string|null; symbol:string|null };
 export type Snapshot = { as_of:string; source:string; floor_usd:number; protocols:Protocol[]; watchlist:string[] };
@@ -25,12 +25,14 @@ function huberFit(rows:Protocol[]){
   let a=0,b=0.7;
   for(let it=0;it<60;it++){
     let sw=0,sx=0,sy=0,sxx=0,sxy=0;
-    for(const p of rows){const x=Math.log(p.tvl_usd),y=Math.log(p.mcap_usd!);const r=y-(a+b*x);const w=Math.min(1,1.345/Math.max(0.05,Math.abs(r)));
+    for(const p of rows){const x=Math.log(p.tvl_usd),y=Math.log(p.mcap_usd!);const r=y-(a+b*x);const w=Math.min(1,3/Math.max(0.05,Math.abs(r)));
       sw+=w;sx+=w*x;sy+=w*y;sxx+=w*x*x;sxy+=w*x*y;}
     const den=sw*sxx-sx*sx; if(!den)break;
     const nb=(sw*sxy-sx*sy)/den, na=(sy-nb*sx)/sw;
     if(Math.abs(na-a)+Math.abs(nb-b)<1e-10){a=na;b=nb;break;} a=na;b=nb;
   }
+  // Median-residual shift: recenter the curve on the peer median miss.
+  a+=median(rows.map(p=>Math.log(p.mcap_usd!)-(a+b*Math.log(p.tvl_usd))));
   return {a,b};
 }
 type Terms={category:boolean;growth:boolean;maturity:boolean};
@@ -44,7 +46,7 @@ function categoryOffsets(rows:Protocol[],fit:{a:number;b:number}){
 function predictLn(p:Protocol,fit:{a:number;b:number},off:Map<string,number>,t:Terms){
   let y=fit.a+fit.b*Math.log(Math.max(1,p.tvl_usd));
   if(t.category) y+=off.get(p.category??'Other')??0;
-  if(t.growth) y+=0.35*clamp(p.change_7d??0,-0.5,0.5);
+  if(t.growth) y+=0.35*clamp((p.change_7d??0)/100,-0.5,0.5);
   if(t.maturity) y+=0.10*clamp(Math.log1p(ageYears(p))-0.7,-1,1);
   return y;
 }
@@ -73,15 +75,17 @@ function splitTests(peers:Protocol[]){
 }
 // Logistic token odds on the full snapshot record (live token recorded vs not).
 function oddsFeatures(p:Protocol,catRate:Map<string,number>){
-  return [1,(Math.log10(Math.max(1,p.tvl_usd))-7.5),clamp(ageYears(p),0,6)/3,clamp(p.change_7d??0,-0.5,0.5)*2,(catRate.get(p.category??'Other')??0.5)-0.5,Math.min(5,p.chains.length)/5];
+  const era=p.listed_at?clamp((Number(p.listed_at.slice(0,4))-2021)/5,-1,1):0;
+  const digit=/\d/.test(p.name)?1:0;
+  return [1,(Math.log10(Math.max(1,p.tvl_usd))-7.5),clamp(ageYears(p),0,6)/3,clamp((p.change_7d??0)/100,-0.5,0.5)*2,(catRate.get(p.category??'Other')??0.5)-0.5,Math.min(5,p.chains.length)/5,digit,era];
 }
 function catRates(rows:Protocol[]){const m=new Map<string,[number,number]>();for(const p of rows){const k=p.category??'Other';const v=m.get(k)??[0,0];v[0]+=isLive(p)?1:0;v[1]++;m.set(k,v);}const out=new Map<string,number>();for(const[k,v]of m)out.set(k,(v[0]+2)/(v[1]+4));return out;}
 function trainOdds(rows:Protocol[]){
-  const rates=catRates(rows);let w=[0,0,0,0,0,0];
-  for(let it=0;it<900;it++){const g=[0,0,0,0,0,0];
+  const rates=catRates(rows);let w=[0,0,0,0,0,0,0,0];
+  for(let it=0;it<900;it++){const g=[0,0,0,0,0,0,0,0];
     for(const p of rows){const x=oddsFeatures(p,rates);const z=x.reduce((s,v,i)=>s+v*w[i]!,0);const pr=1/(1+Math.exp(-z));const e=pr-(isLive(p)?1:0);
       x.forEach((v,i)=>g[i]+=e*v/rows.length);}
-    w=w.map((v,i)=>v-0.35*(g[i]!+(i?0.01*v:0)));}
+    w=w.map((v,i)=>v-0.35*(g[i]!+(i?0.001*v:0)));}
   return {w,rates};
 }
 function oddsOf(p:Protocol,m:{w:number[];rates:Map<string,number>}){
@@ -147,7 +151,7 @@ export function buildRadar(snap:Snapshot){
   }).sort((a,b)=>b.implied_value_usd-a.implied_value_usd);
   rows=rows.map((r,i)=>({...r,rank:i+1}));
   const board=rows.map(r=>({slug:r.slug,name:r.name,rank:r.rank,implied_value_usd:r.implied_value_usd,farm_steps:r.farm_steps}));
-  const radar={title:'Senja Signal Radar',as_of:snap.as_of,rows,
+  const radar={title:'Dusk Signal Radar',as_of:snap.as_of,rows,
     ledger:{total:all.length,ranked:rankedPool.length,live:live.length,set_aside:aside.length,watchlist:snap.watchlist.length,
       watchlist_covered:rows.filter(r=>r.watchlist).length},
     validation:{value_tests:vt.tests,kept_terms:vt.kept,
