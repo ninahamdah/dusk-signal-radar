@@ -1,4 +1,4 @@
-# Senja Signal Radar — peer-fitted odds, two held-out tests, 198 ranked, 758 accounted
+# Dusk Signal Radar — peer-fitted odds, two held-out tests, 198 ranked, 758 accounted
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/ninahamdah/senja-signal-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
