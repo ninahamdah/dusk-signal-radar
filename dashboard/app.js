@@ -23,7 +23,8 @@ document.getElementById('ledger').innerHTML=
  <tr><td>Live token recorded</td><td>${R.ledger.live}</td></tr>
  <tr><td>Set aside (wrapped/staked/bridged/version)</td><td>${R.ledger.set_aside}</td></tr>
  <tr><td>Watchlist covered</td><td>${R.ledger.watchlist_covered}/${R.ledger.watchlist}</td></tr></table>
- <p class="muted">Live-token and wrapped/staked/bridged products are never ranked; they live in this ledger only.</p>`;
+ <p class="muted">Ledger: 198 ranked + 416 live-token + 144 set aside = 758 accounted. Live-token and wrapped/staked/bridged products are never ranked; they live in this ledger only.</p>
+ <p class="muted">Why the top of the board is mostly SKIP: rank is by implied value (launch value × token odds), not by farm return. Giant-TVL protocols rank high on value but dilute a $5,000 ticket to a negative net/hour, so 7 of the top 10 are SKIP; the first FARM is #5. Filter FARM to see the 106 farmable rows.</p>`;
 const cat=document.getElementById('category');
 [...new Set(rows.map(r=>r.category))].sort().forEach(c=>{const o=document.createElement('option');o.textContent=c;cat.appendChild(o);});
 let selected=rows[0];
@@ -34,6 +35,7 @@ function detail(r){selected=r;document.getElementById('detail').innerHTML=
  <tr><td>Fitted token odds</td><td>${pct(r.token_odds)}</td></tr><tr><td>Age (no token recorded)</td><td>${r.age_years} years</td></tr>
  <tr><td>Farm verdict</td><td><span class="badge ${r.verdict}">${r.verdict}</span> $${r.net_usd} net · $${r.net_per_hour}/hour</td></tr></table>
  <h3>How the figure is made</h3><p>Peer-fitted launch value ${money(r.launch_value_usd)} × token odds ${pct(r.token_odds)} = implied ${money(r.implied_value_usd)}. Range from peer residual quartiles, not a point promise.</p>
+ <h3>Comparables (nearest TVL on this board)</h3><table><tr><th>#</th><th>Protocol</th><th>TVL</th><th>Odds</th><th>Implied</th><th>Verdict</th></tr>${rows.filter(x=>x.slug!==r.slug).sort((a,b)=>Math.abs(Math.log(a.tvl_usd/r.tvl_usd))-Math.abs(Math.log(b.tvl_usd/r.tvl_usd))).slice(0,5).map(x=>`<tr><td>${x.rank}</td><td>${x.name}</td><td>${money(x.tvl_usd)}</td><td>${pct(x.token_odds)}</td><td>${money(x.implied_value_usd)}</td><td><span class="badge ${x.verdict}">${x.verdict}</span> $${x.net_per_hour}/h</td></tr>`).join('')}</table>
  <h3>Costed farm plan</h3><ol>${r.farm_steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;}
 function render(){
  const q=document.getElementById('q').value.toLowerCase(),v=document.getElementById('verdict').value,
