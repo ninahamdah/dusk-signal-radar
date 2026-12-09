@@ -11,7 +11,7 @@ Held-out validation numbers (also in `data.js` under `validation`, regenerated b
 - Verdict counts: FARM 106 / THIN 37 / SKIP 55. Rank is by implied value, not farm return: giant-TVL protocols dilute a $5,000 ticket, so 7 of the top 10 are SKIP and the first FARM is #5.
 - Full rows with P25-P75 ranges, verdicts, TVL and odds are in `data.js` (window.RADAR).
 
-- Farm decision numbers on cover: median FARM net $73.21/hour, best $293.40/hour (Katana DEX #83), FARM net/hour P25-P75 $43.02-$106.30 across 106 FARM rows. Risk basis: $5,000 ticket, 15% drop share, 12-week horizon, gas + $30 deducted, FARM threshold >= $20/hour; net/hour is odds-weighted expectation.
+- Farm decision numbers on cover: median FARM net $73.21/hour, best $293.40/hour (Katana DEX #83), FARM net/hour P25-P75 $43.02-$106.30 across 106 FARM rows, exclusive percentile method (type-6 / PERCENTILE.EXC, h=(n+1)p with linear interpolation; reproduced from committed `data.js`: P25 43.025, median 73.21, P75 106.2975 — dashboard and frame 1 use the same method; inclusive/linear would give $43.40-$105.16). Risk basis: $5,000 ticket, 15% drop share, 12-week horizon, gas + $30 deducted, FARM threshold >= $20/hour; net/hour is odds-weighted expectation.
 - P25-P75 implied-value range is on the main board frame for every shown row, beside the point estimate.
 - Odds WF gap evidence: blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259); WF trains on listings to 13 Jan 2025, tests from 23 Jan 2025 (era drift ~0.15 AUC). 14 offline variants peaked at WF 0.7211 — measured ceiling of this feature set; CEO bar blind >=0.83 / WF >=0.70 still passes.
 
