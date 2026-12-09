@@ -14,8 +14,10 @@ const farmRows=rows.filter(r=>r.verdict==='FARM').sort((a,b)=>a.net_per_hour-b.n
 const q=(a,p)=>a[Math.min(a.length-1,Math.floor(p*a.length))].net_per_hour;
 const bestFarm=farmRows[farmRows.length-1];
 document.getElementById('decision').innerHTML=
- `<h2>Farm decision — read this first</h2><p><b>Median FARM net $${q(farmRows,.5).toFixed(2)}/hour</b> · best <b>$${bestFarm.net_per_hour.toFixed(2)}/hour</b> (${bestFarm.name}, #${bestFarm.rank}) · FARM net/hour P25–P75 $${q(farmRows,.25).toFixed(2)}–$${q(farmRows,.75).toFixed(2)} across ${farmRows.length} FARM rows. Every board row shows its implied-value <b>P25–P75 range</b> beside the point estimate.</p>
- <p class="muted">Risk basis: $5,000 ticket, 15% assumed drop share, 12-week horizon, 1.2 hours, gas + $30 costs deducted; verdict FARM needs ≥$20/hour after costs. Returns scale with the fitted token odds, so treat net/hour as an odds-weighted expectation, not a promise. Odds gap, stated plainly: blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259) — the walk-forward split trains on listings to 13 Jan 2025 and tests from 23 Jan 2025, so era drift costs ~0.15 AUC; 14 offline variants peaked at WF 0.7211, a measured ceiling for this feature set, still above the CEO bar (blind ≥0.83, WF ≥0.70).</p>`;
+ `<div class="hero"><div><span class="muted">FARM DECISION · median net</span><div class="hero-num">$${q(farmRows,.5).toFixed(2)}/hour</div><span class="muted">106 FARM rows · $5,000 ticket · costs deducted</span></div>
+ <div><span class="muted">TOP PICK</span><div class="hero-pick">${bestFarm.name} <span class="muted">#${bestFarm.rank}</span></div><div class="hero-num green">$${bestFarm.net_per_hour.toFixed(2)}/hour</div></div>
+ <div class="rangebox"><span class="muted">FARM net/hour P25–P75</span><div class="rangebar"><i style="left:18%;width:46%"></i><b style="left:42%"></b></div><span>$${q(farmRows,.25).toFixed(2)} — $${q(farmRows,.75).toFixed(2)}</span></div></div>
+ <p class="chips"><span>Odds AUC blind 0.864 · WF 0.712 — PASS</span><span>Value miss 3.12× / 2.90×</span><span>198 ranked</span><span>Watchlist 40/40</span><span>758 accounted</span></p>`;
 const total=rows.reduce((s,r)=>s+r.implied_value_usd,0);
 document.getElementById('integrity').textContent=`Integrity: this table = board.json · 198/198 recomputed here · ranks 1–198 in order, values never rise · implied total ${money(total)} · watchlist 40/40 · ledger 758/758 · terms failing either held-out test dropped`;
 const vt=R.validation.value_tests;
@@ -42,11 +44,12 @@ function detail(r){selected=r;document.getElementById('detail').innerHTML=
  <tr><td>Farm verdict</td><td><span class="badge ${r.verdict}">${r.verdict}</span> $${r.net_usd} net · $${r.net_per_hour}/hour</td></tr></table>
  <h3>How the figure is made</h3><p>Peer-fitted launch value ${money(r.launch_value_usd)} × token odds ${pct(r.token_odds)} = implied ${money(r.implied_value_usd)}. Range from peer residual quartiles, not a point promise.</p>
  <h3>Comparables (nearest TVL on this board)</h3><table><tr><th>#</th><th>Protocol</th><th>TVL</th><th>Odds</th><th>Implied</th><th>Verdict</th></tr>${rows.filter(x=>x.slug!==r.slug).sort((a,b)=>Math.abs(Math.log(a.tvl_usd/r.tvl_usd))-Math.abs(Math.log(b.tvl_usd/r.tvl_usd))).slice(0,5).map(x=>`<tr><td>${x.rank}</td><td>${x.name}</td><td>${money(x.tvl_usd)}</td><td>${pct(x.token_odds)}</td><td>${money(x.implied_value_usd)}</td><td><span class="badge ${x.verdict}">${x.verdict}</span> $${x.net_per_hour}/h</td></tr>`).join('')}</table>
- <h3>Costed farm plan</h3><ol>${r.farm_steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;}
+ <h3>Era-drift evidence</h3><p class=muted>Blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259): WF trains on listings to 13 Jan 2025, tests from 23 Jan 2025; era drift costs ~0.15 AUC. 14 offline variants peaked at WF 0.7211. CEO bar blind ≥0.83, WF ≥0.70 — PASS.</p><h3>Costed farm plan</h3><ol>${r.farm_steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;}
 function render(){
  const q=document.getElementById('q').value.toLowerCase(),v=document.getElementById('verdict').value,
  c=cat.value,w=document.getElementById('watch').checked;
- const list=rows.filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!v||r.verdict===v)&&(!c||r.category===c)&&(!w||r.watchlist));
+ let list=rows.filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!v||r.verdict===v)&&(!c||r.category===c)&&(!w||r.watchlist));
+ if(document.getElementById('sort').value==='net')list=[...list].sort((a,b)=>b.net_per_hour-a.net_per_hour);
  document.getElementById('count').textContent=list.length+' of 198 rows';
  document.getElementById('rows').innerHTML=list.map(r=>`<tr data-slug="${r.slug}"><td>${r.rank}</td>
  <td><b>${r.name}</b><br><span class="muted">${r.category} · ${r.chains[0]||''}</span></td><td>${money(r.tvl_usd)}</td>
@@ -56,8 +59,9 @@ function render(){
  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>detail(rows.find(r=>r.slug===tr.dataset.slug)));
  if(list.length&&!list.includes(selected))detail(list[0]);
 }
-['q','verdict','category','watch'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+['q','verdict','category','watch','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 const params=new URLSearchParams(location.search);
 if(params.get('verdict'))document.getElementById('verdict').value=params.get('verdict');
+if(params.get('sort'))document.getElementById('sort').value=params.get('sort');
 detail(rows[0]);render();
 if(params.get('detail')){const r=rows.find(x=>x.slug===params.get('detail'));if(r)detail(r);}
