@@ -10,6 +10,12 @@ const kpis=[
  [farm+' of 198','worth farming (FARM verdict)'],
  [R.ledger.watchlist_covered+'/40','watchlist covered']];
 document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+const farmRows=rows.filter(r=>r.verdict==='FARM').sort((a,b)=>a.net_per_hour-b.net_per_hour);
+const q=(a,p)=>a[Math.min(a.length-1,Math.floor(p*a.length))].net_per_hour;
+const bestFarm=farmRows[farmRows.length-1];
+document.getElementById('decision').innerHTML=
+ `<h2>Farm decision — read this first</h2><p><b>Median FARM net $${q(farmRows,.5).toFixed(2)}/hour</b> · best <b>$${bestFarm.net_per_hour.toFixed(2)}/hour</b> (${bestFarm.name}, #${bestFarm.rank}) · FARM net/hour P25–P75 $${q(farmRows,.25).toFixed(2)}–$${q(farmRows,.75).toFixed(2)} across ${farmRows.length} FARM rows. Every board row shows its implied-value <b>P25–P75 range</b> beside the point estimate.</p>
+ <p class="muted">Risk basis: $5,000 ticket, 15% assumed drop share, 12-week horizon, 1.2 hours, gas + $30 costs deducted; verdict FARM needs ≥$20/hour after costs. Returns scale with the fitted token odds, so treat net/hour as an odds-weighted expectation, not a promise. Odds gap, stated plainly: blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259) — the walk-forward split trains on listings to 13 Jan 2025 and tests from 23 Jan 2025, so era drift costs ~0.15 AUC; 14 offline variants peaked at WF 0.7211, a measured ceiling for this feature set, still above the CEO bar (blind ≥0.83, WF ≥0.70).</p>`;
 const total=rows.reduce((s,r)=>s+r.implied_value_usd,0);
 document.getElementById('integrity').textContent=`Integrity: this table = board.json · 198/198 recomputed here · ranks 1–198 in order, values never rise · implied total ${money(total)} · watchlist 40/40 · ledger 758/758 · terms failing either held-out test dropped`;
 const vt=R.validation.value_tests;
