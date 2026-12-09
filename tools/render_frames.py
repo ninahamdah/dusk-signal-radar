@@ -8,6 +8,13 @@ ROOT = __file__.rsplit('/tools/', 1)[0]
 s = open(f'{ROOT}/data.js').read()
 rows = json.loads(s[s.index('{'):s.rindex('}') + 1])['rows']
 farm = sorted([r for r in rows if r['verdict'] == 'FARM'], key=lambda r: -r['net_per_hour'])
+# Exclusive percentile (type-6 / PERCENTILE.EXC) over FARM net/hour, from data.js.
+_fv = sorted(r['net_per_hour'] for r in farm)
+def pct_exc(p):
+    h = (len(_fv) + 1) * p - 1; lo = max(0, math.floor(h)); hi = min(len(_fv) - 1, lo + 1)
+    return _fv[lo] + (_fv[hi] - _fv[lo]) * (h - lo)
+FARM_P25, FARM_MED, FARM_P75 = pct_exc(.25), pct_exc(.5), pct_exc(.75)
+print(f'FARM net/h exclusive pct: P25 {FARM_P25:.4f} median {FARM_MED:.4f} P75 {FARM_P75:.4f} n={len(_fv)}')
 BG, CARD, LINE = (8, 10, 18), (24, 28, 44), (43, 51, 80)
 FG, MUT, ORG, GRN, RED, YEL = (238, 241, 248), (159, 176, 207), (255, 184, 107), (126, 226, 160), (255, 143, 163), (255, 209, 102)
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -55,14 +62,14 @@ d.text((76, 252), '106 FARM rows · $5,000 ticket · costs deducted', font=f(19)
 d.text((560, 158), 'TOP PICK', font=f(19, True), fill=MUT)
 d.text((560, 186), 'Katana DEX #83', font=f(36, True), fill=FG)
 d.text((560, 232), '$293.40/hour', font=f(40, True), fill=GRN)
-d.text((985, 158), 'FARM net/h P25-P75 (axis $0-$300)', font=f(18, True), fill=MUT)
+d.text((985, 158), 'FARM net/h P25-P75 excl. (axis $0-$300)', font=f(17, True), fill=MUT)
 # hero bar scaled 0..300, white tick = median
 hx, hw = 985, 380
 d.rounded_rectangle([hx, 196, hx + hw, 212], 8, fill=(43, 51, 80))
-d.rounded_rectangle([hx + hw * 43.02 / 300, 196, hx + hw * 106.30 / 300, 212], 8, fill=ORG)
-d.rectangle([hx + hw * 73.21 / 300 - 2, 190, hx + hw * 73.21 / 300 + 2, 218], fill=(255, 255, 255))
-d.text((hx, 224), '$43.02 — $106.30', font=f(18, True), fill=FG)
-d.text((hx + 190, 224), 'tick = median $73.21', font=f(16), fill=MUT)
+d.rounded_rectangle([hx + hw * FARM_P25 / 300, 196, hx + hw * FARM_P75 / 300, 212], 8, fill=ORG)
+d.rectangle([hx + hw * FARM_MED / 300 - 2, 190, hx + hw * FARM_MED / 300 + 2, 218], fill=(255, 255, 255))
+d.text((hx, 224), f'${FARM_P25:.2f} — ${FARM_P75:.2f}', font=f(18, True), fill=FG)
+d.text((hx + 190, 224), f'tick = median ${FARM_MED:.2f}', font=f(16), fill=MUT)
 chips = ['Odds AUC 0.864 / 0.712 PASS', 'Value miss 3.12x / 2.90x', 'Evidence per term kept/dropped', 'Ledger 198+416+144=758']
 x = 48
 for c in chips:
