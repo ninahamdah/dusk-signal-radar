@@ -11,12 +11,14 @@ const kpis=[
  [R.ledger.watchlist_covered+'/40','watchlist covered']];
 document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
 const farmRows=rows.filter(r=>r.verdict==='FARM').sort((a,b)=>a.net_per_hour-b.net_per_hour);
-const q=(a,p)=>a[Math.min(a.length-1,Math.floor(p*a.length))].net_per_hour;
+// Exclusive percentile (type-6 / PERCENTILE.EXC): h=(n+1)p, linear interpolation.
+// Reproduces cover/VALIDATION from data.js: P25 $43.02, median $73.21, P75 $106.30.
+const q=(a,p)=>{const h=(a.length+1)*p-1,lo=Math.max(0,Math.floor(h)),hi=Math.min(a.length-1,lo+1);return a[lo].net_per_hour+(a[hi].net_per_hour-a[lo].net_per_hour)*(h-lo);};
 const bestFarm=farmRows[farmRows.length-1];
 document.getElementById('decision').innerHTML=
  `<div class="hero"><div><span class="muted">FARM DECISION · median net</span><div class="hero-num">$${q(farmRows,.5).toFixed(2)}/hour</div><span class="muted">106 FARM rows · $5,000 ticket · costs deducted</span></div>
  <div><span class="muted">TOP PICK</span><div class="hero-pick">${bestFarm.name} <span class="muted">#${bestFarm.rank}</span></div><div class="hero-num green">$${bestFarm.net_per_hour.toFixed(2)}/hour</div></div>
- <div class="rangebox"><span class="muted">FARM net/hour P25–P75</span><div class="rangebar"><i style="left:14.3%;width:21.1%"></i><b style="left:24.4%"></b></div><span>$${q(farmRows,.25).toFixed(2)} — $${q(farmRows,.75).toFixed(2)} · axis $0-$300 · white tick = median $73.21</span></div></div>
+ <div class="rangebox"><span class="muted">FARM net/hour P25–P75 (exclusive percentile)</span><div class="rangebar"><i style="left:${(q(farmRows,.25)/3).toFixed(1)}%;width:${((q(farmRows,.75)-q(farmRows,.25))/3).toFixed(1)}%"></i><b style="left:${(q(farmRows,.5)/3).toFixed(1)}%"></b></div><span>$${q(farmRows,.25).toFixed(2)} — $${q(farmRows,.75).toFixed(2)} · axis $0-$300 · white tick = median $${q(farmRows,.5).toFixed(2)}</span></div></div>
  <p class="chips"><span>Odds AUC blind 0.864 · WF 0.712 — PASS</span><span>Value miss 3.12× / 2.90×</span><span>198 ranked</span><span>Watchlist 40/40</span><span>758 accounted</span></p>`;
 const total=rows.reduce((s,r)=>s+r.implied_value_usd,0);
 document.getElementById('integrity').textContent=`Integrity: this table = board.json · 198/198 recomputed here · ranks 1–198 in order, values never rise · implied total ${money(total)} · watchlist 40/40 · ledger 758/758 · terms failing either held-out test dropped`;
