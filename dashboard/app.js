@@ -6,7 +6,7 @@ const kpis=[
  [R.validation.blind.miss.toFixed(2)+'×','blind value miss (median)'],
  [R.validation.walk_forward.miss.toFixed(2)+'×','walk-forward value miss'],
  [R.validation.odds.blind.auc.toFixed(3)+' / '+R.validation.odds.walkForward.auc.toFixed(3),'token odds AUC blind / WF'],
- [R.validation.odds.blind.brier.toFixed(3),'token odds Brier (blind)'],
+ [R.validation.odds.blind.brier.toFixed(3)+' / '+R.validation.odds.walkForward.brier.toFixed(3),'token odds Brier blind / WF'],
  [farm+' of 198','worth farming (FARM verdict)'],
  [R.ledger.watchlist_covered+'/40','watchlist covered']];
 document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
@@ -16,7 +16,7 @@ const vt=R.validation.value_tests;
 document.getElementById('validation').innerHTML=
  `<table><tr><th>Term</th><th>Blind RMSE</th><th>WF RMSE</th><th>Kept</th></tr>`+
  Object.entries(vt).map(([k,v])=>`<tr><td>${k}</td><td>${v.blind_rmse} (base ${v.blind_base})</td><td>${v.wf_rmse} (base ${v.wf_base})</td><td>${v.kept?'yes':'dropped'}</td></tr>`).join('')+
- `</table><p class="muted">Value model: Huber ln(mcap) on ln(TVL), slope ${R.validation.fit.b}, fitted on ${R.validation.peers} priced peers. Odds: logistic on TVL, age, growth, category token rate, chains.</p>`;
+ `</table><p class="muted">Value model: Huber ln(mcap) on ln(TVL), slope ${R.validation.fit.b}, fitted on ${R.validation.peers} priced peers. Odds: logistic (lambda 0.001) on TVL, age, growth, category token rate, chains, digit-in-name, listing era. Value: Huber delta 3 size curve, median-residual shifted.</p>`;
 document.getElementById('ledger').innerHTML=
  `<p><b>758 protocols accounted for</b></p><table>
  <tr><td>Ranked pre-token</td><td>${R.ledger.ranked}</td></tr>
@@ -42,7 +42,7 @@ function render(){
  document.getElementById('count').textContent=list.length+' of 198 rows';
  document.getElementById('rows').innerHTML=list.map(r=>`<tr data-slug="${r.slug}"><td>${r.rank}</td>
  <td><b>${r.name}</b><br><span class="muted">${r.category} · ${r.chains[0]||''}</span></td><td>${money(r.tvl_usd)}</td>
- <td>${pct(r.change_7d)}</td><td>${r.age_years}y</td><td>${pct(r.token_odds)}</td>
+ <td>${r.change_7d==null?'—':r.change_7d.toFixed(1)+'%'}</td><td>${r.age_years}y</td><td>${pct(r.token_odds)}</td>
  <td><b>${money(r.implied_value_usd)}</b><br><span class="muted">${money(r.p25_usd)}–${money(r.p75_usd)}</span></td>
  <td><span class="badge ${r.verdict}">${r.verdict}</span><br><span class="muted">$${r.net_per_hour}/h</span></td></tr>`).join('');
  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>detail(rows.find(r=>r.slug===tr.dataset.slug)));
