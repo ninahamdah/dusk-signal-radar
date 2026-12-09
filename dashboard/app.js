@@ -16,7 +16,7 @@ const bestFarm=farmRows[farmRows.length-1];
 document.getElementById('decision').innerHTML=
  `<div class="hero"><div><span class="muted">FARM DECISION · median net</span><div class="hero-num">$${q(farmRows,.5).toFixed(2)}/hour</div><span class="muted">106 FARM rows · $5,000 ticket · costs deducted</span></div>
  <div><span class="muted">TOP PICK</span><div class="hero-pick">${bestFarm.name} <span class="muted">#${bestFarm.rank}</span></div><div class="hero-num green">$${bestFarm.net_per_hour.toFixed(2)}/hour</div></div>
- <div class="rangebox"><span class="muted">FARM net/hour P25–P75</span><div class="rangebar"><i style="left:18%;width:46%"></i><b style="left:42%"></b></div><span>$${q(farmRows,.25).toFixed(2)} — $${q(farmRows,.75).toFixed(2)}</span></div></div>
+ <div class="rangebox"><span class="muted">FARM net/hour P25–P75</span><div class="rangebar"><i style="left:14.3%;width:21.1%"></i><b style="left:24.4%"></b></div><span>$${q(farmRows,.25).toFixed(2)} — $${q(farmRows,.75).toFixed(2)} · axis $0-$300 · white tick = median $73.21</span></div></div>
  <p class="chips"><span>Odds AUC blind 0.864 · WF 0.712 — PASS</span><span>Value miss 3.12× / 2.90×</span><span>198 ranked</span><span>Watchlist 40/40</span><span>758 accounted</span></p>`;
 const total=rows.reduce((s,r)=>s+r.implied_value_usd,0);
 document.getElementById('integrity').textContent=`Integrity: this table = board.json · 198/198 recomputed here · ranks 1–198 in order, values never rise · implied total ${money(total)} · watchlist 40/40 · ledger 758/758 · terms failing either held-out test dropped`;
@@ -54,7 +54,7 @@ function render(){
  document.getElementById('rows').innerHTML=list.map(r=>`<tr data-slug="${r.slug}"><td>${r.rank}</td>
  <td><b>${r.name}</b><br><span class="muted">${r.category} · ${r.chains[0]||''}</span></td><td>${money(r.tvl_usd)}</td>
  <td>${r.change_7d==null?'—':r.change_7d.toFixed(1)+'%'}</td><td>${r.age_years}y</td><td>${pct(r.token_odds)}</td>
- <td><b>${money(r.implied_value_usd)}</b><br><span class="muted">${money(r.p25_usd)}–${money(r.p75_usd)}</span></td>
+ <td><b>${money(r.implied_value_usd)}</b><div class="minibar"><i style="left:${(Math.log10(r.p25_usd/1e6)/Math.log10(60)*100).toFixed(1)}%;width:${Math.max(2,Math.log10(r.p75_usd/r.p25_usd)/Math.log10(60)*100).toFixed(1)}%"></i><b style="left:${(Math.log10(r.implied_value_usd/1e6)/Math.log10(60)*100).toFixed(1)}%"></b></div><span class="muted">${money(r.p25_usd)}–${money(r.p75_usd)} · log $1M-$60M</span></td>
  <td><span class="badge ${r.verdict}">${r.verdict}</span><br><span class="muted">$${r.net_per_hour}/h</span></td></tr>`).join('');
  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>detail(rows.find(r=>r.slug===tr.dataset.slug)));
  if(list.length&&!list.includes(selected))detail(list[0]);
