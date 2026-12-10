@@ -70,12 +70,12 @@ d.rounded_rectangle([hx + hw * FARM_P25 / 300, 196, hx + hw * FARM_P75 / 300, 21
 d.rectangle([hx + hw * FARM_MED / 300 - 2, 190, hx + hw * FARM_MED / 300 + 2, 218], fill=(255, 255, 255))
 d.text((hx, 224), f'${FARM_P25:.2f} — ${FARM_P75:.2f}', font=f(18, True), fill=FG)
 d.text((hx + 190, 224), f'tick = median ${FARM_MED:.2f}', font=f(16), fill=MUT)
-chips = ['Odds AUC 0.864 / 0.712 PASS', 'Value miss 3.12x / 2.90x', 'Evidence per term kept/dropped', 'Ledger 198+416+144=758']
+chips = ['Odds 0.864/0.712 recount pending', 'Value miss 3.12x/2.90x', 'Evidence per term kept/dropped', 'Ledger 198+416+144=758']
 x = 48
 for c in chips:
-    w = d.textlength(c, font=f(18, True)) + 32
+    w = d.textlength(c, font=f(17, True)) + 28
     d.rounded_rectangle([x, 308, x + w, 346], 19, fill=(22, 37, 28), outline=(53, 84, 63))
-    d.text((x + 16, 317), c, font=f(18, True), fill=(191, 232, 203)); x += w + 14
+    d.text((x + 14, 318), c, font=f(17, True), fill=(191, 232, 203)); x += w + 14
 d.text((48, 362), 'Search protocol   |   All verdicts   |   All categories   |   Sort: implied value   |   198 of 198 rows', font=f(20), fill=MUT)
 y = table(d, rows[:9], 398, 1e6, 6e7, 'axis $1M — $10M — $60M · white tick = implied')
 d.text((48, y + 14), 'Rank = implied value, not farm return: 7 of top 10 SKIP, first FARM #5.', font=f(20), fill=ORG)
@@ -95,8 +95,8 @@ d.rounded_rectangle([820, 136, 1392, 330], 16, fill=CARD, outline=LINE)
 d.text((848, 154), 'Era-drift evidence', font=f(26, True), fill=FG)
 for i, t in enumerate(['Blind AUC 0.8643 (n=305)', 'Walk-forward AUC 0.7123 (n=259)',
                        'Train to 13 Jan 2025 · test from 23 Jan 2025',
-                       '14 variants peaked WF 0.7211 · CEO bar PASS']):
-    d.text((848, 196 + i * 32), t, font=f(20), fill=GRN if i == 3 else MUT)
+                       '14 variants peaked WF 0.7211 · recount pending']):
+    d.text((848, 196 + i * 32), t, font=f(20), fill=YEL if i == 3 else MUT)
 d.text((48, 352), 'Comparables — nearest TVL', font=f(30, True), fill=FG)
 comp = sorted([x for x in rows if x['slug'] != r['slug']],
               key=lambda x: abs(math.log(x['tvl_usd'] / r['tvl_usd'])))[:5]
