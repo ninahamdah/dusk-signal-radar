@@ -1,0 +1,22 @@
+base                                                 blindA 0.8233 sd0.0113 min0.8029 max0.8439 Brier0.1735 | WF 0.7456 Brier0.2754
+rel7 (455, 30)
+rel8 (455, 13)
+best+graphNN x1 (repro)                              blindA 0.8275 sd0.0123 min0.8100 max0.8499 Brier0.1710 | WF 0.7408 Brier0.2861
+ft C=0.006                                           blindA 0.8264 sd0.0129 min0.8092 max0.8485 Brier0.1722 | WF 0.7394 Brier0.2783
+ft C=0.008                                           blindA 0.8271 sd0.0124 min0.8108 max0.8491 Brier0.1714 | WF 0.7408 Brier0.2827
+ft C=0.012                                           blindA 0.8278 sd0.0120 min0.8110 max0.8506 Brier0.1707 | WF 0.7399 Brier0.2889
+ft C=0.015                                           blindA 0.8279 sd0.0117 min0.8112 max0.8508 Brier0.1704 | WF 0.7396 Brier0.2923
+ft rel3x3.0                                          blindA 0.8274 sd0.0123 min0.8107 max0.8499 Brier0.1712 | WF 0.7443 Brier0.2879
+ft rel3x3.25                                         blindA 0.8275 sd0.0125 min0.8104 max0.8501 Brier0.1711 | WF 0.7427 Brier0.2870
+ft rel3x3.75                                         blindA 0.8275 sd0.0123 min0.8099 max0.8498 Brier0.1709 | WF 0.7391 Brier0.2853
+ft rel3x4.0                                          blindA 0.8277 sd0.0121 min0.8103 max0.8498 Brier0.1708 | WF 0.7374 Brier0.2845
+ft graphx0.0                                         blindA 0.8274 sd0.0122 min0.8095 max0.8497 Brier0.1708 | WF 0.7414 Brier0.2867
+ft graphx1.5                                         blindA 0.8275 sd0.0122 min0.8111 max0.8502 Brier0.1711 | WF 0.7395 Brier0.2859
+ft graphx2.0                                         blindA 0.8276 sd0.0122 min0.8114 max0.8504 Brier0.1713 | WF 0.7388 Brier0.2859
+ft graphx3.0                                         blindA 0.8273 sd0.0122 min0.8116 max0.8498 Brier0.1716 | WF 0.7367 Brier0.2859
+rel9 (455, 44)
+best+graph+rel9 x0.5                                 blindA 0.8263 sd0.0117 min0.8100 max0.8489 Brier0.1713 | WF 0.7409 Brier0.2899
+best+graph+rel9 x1.0                                 blindA 0.8216 sd0.0103 min0.8087 max0.8425 Brier0.1730 | WF 0.7393 Brier0.2996
+best+graph+rel9 x1.5                                 blindA 0.8138 sd0.0099 min0.8032 max0.8348 Brier0.1761 | WF 0.7316 Brier0.3122
+best+graph+rel9[name] x1                             blindA 0.8253 sd0.0118 min0.8094 max0.8483 Brier0.1716 | WF 0.7409 Brier0.2871
+best+graph+rel9[noname] x1                           blindA 0.8235 sd0.0107 min0.8084 max0.8451 Brier0.1724 | WF 0.7384 Brier0.2988

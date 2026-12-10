@@ -1,0 +1,27 @@
+base                                                 blindA 0.8233 sd0.0113 min0.8029 max0.8439 Brier0.1735 | WF 0.7456 Brier0.2754
+rel7 (455, 30)
+rel8 (455, 13)
+X dim (455, 165)
+logit C0.015                                         blindA 0.8279 sd0.0117 min0.8112 max0.8508 Brier0.1704 | WF 0.7396 Brier0.2923
+svc rbf C0.05                                        blindA 0.7775 sd0.0153 min0.7477 max0.8020 Brier0.2030 | WF 0.6897 Brier0.2454
+svc rbf C0.2                                         blindA 0.8035 sd0.0152 min0.7857 max0.8289 Brier0.1862 | WF 0.6900 Brier0.2460
+svc rbf C0.5                                         blindA 0.8125 sd0.0150 min0.7931 max0.8411 Brier0.1854 | WF 0.7283 Brier0.2878
+svc rbf C0.1 g0.002                                  blindA 0.7924 sd0.0149 min0.7673 max0.8151 Brier0.1912 | WF 0.7016 Brier0.2425
+svc rbf C0.1 g0.01                                   blindA 0.7672 sd0.0183 min0.7364 max0.7974 Brier0.2026 | WF 0.6505 Brier0.2720
+svc poly2 C0.1                                       blindA 0.8209 sd0.0133 min0.8021 max0.8432 Brier0.1880 | WF 0.7422 Brier0.2717
+krr rbf a1 g.005                                     blindA 0.7767 sd0.0133 min0.7501 max0.7958 Brier0.2322 | WF 0.6330 Brier0.2580
+krr rbf a10 g.002                                    blindA 0.7816 sd0.0116 min0.7694 max0.8095 Brier0.2339 | WF 0.6254 Brier0.2684
+lda shrink                                           blindA 0.5158 sd0.0250 min0.5000 max0.5691 Brier0.4488 | WF 0.5090 Brier0.5885
+Traceback (most recent call last):
+  File "/home/hatch/workspace/goals/garapan-bounty-make-fun-via-tincan/hidden_files/token-radar-dusk/h3-breakthrough34.py", line 22, in <module>
+    component('qda reg0.5',model_fp(lambda: QuadraticDiscriminantAnalysis(reg_param=0.5)))
+  File "<string>", line 26, in component
+  File "/home/hatch/workspace/goals/garapan-bounty-make-fun-via-tincan/hidden_files/token-radar-dusk/h3-breakthrough34.py", line 9, in fp
+    X,y,Xte=assemble(i,kind); m=mk(); m.fit(X,y)
+                                      ^^^^^^^^^^
+  File "/tmp/skvenv/lib/python3.12/site-packages/sklearn/base.py", line 1403, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/skvenv/lib/python3.12/site-packages/sklearn/discriminant_analysis.py", line 1128, in fit
+    raise linalg.LinAlgError(
+numpy.linalg.LinAlgError: The covariance matrix of class 0.0 is not full rank. When using `solver='svd'` the number of samples in each class should be more than the number of features, but class 0.0 has 37 samples and 165 features. Try using `solver='eigen'` and setting the parameter `shrinkage` for regularization.
