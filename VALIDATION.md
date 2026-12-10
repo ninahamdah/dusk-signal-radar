@@ -4,7 +4,7 @@ Held-out validation numbers (also in `data.js` under `validation`, regenerated b
 
 - Odds blind: AUC 0.8643, Brier 0.1363 (n=305).
 - Odds walk-forward: AUC 0.7123, Brier 0.2157 (n=259).
-- CEO calibration bar (team room seq 9271): H3 passes when blind AUC >= 0.83 AND walk-forward AUC >= 0.70. This entry: 0.8643 / 0.7123 — H3 PASS.
+- CEO calibration bar (team room seq 9271): H3 passes when blind AUC >= 0.83 AND walk-forward AUC >= 0.70. This entry (old protocol): 0.8643 / 0.7123 — H3 awaiting locked-split recount, not claimed as passing (team room seq 9312/9313/9317).
 - Value blind: miss 3.12x, RMSE 0.8822. Value walk-forward: miss 2.90x, RMSE 0.9115.
 - Per-term held-out evidence (value model): category blind 0.8755 / WF 0.9335 (dropped), growth 0.8839 / 0.9146 (dropped), maturity 0.8826 / 0.9142 (dropped); base RMSE blind 0.8822 / WF 0.9115. Terms failing either held-out test are dropped.
 - Board: 198 ranked rows, watchlist 40/40, ledger 198 ranked + 416 live-token + 144 set aside = 758 accounted.
@@ -13,7 +13,7 @@ Held-out validation numbers (also in `data.js` under `validation`, regenerated b
 
 - Farm decision numbers on cover: median FARM net $73.21/hour, best $293.40/hour (Katana DEX #83), FARM net/hour P25-P75 $43.02-$106.30 across 106 FARM rows, exclusive percentile method (type-6 / PERCENTILE.EXC, h=(n+1)p with linear interpolation; reproduced from committed `data.js`: P25 43.025, median 73.21, P75 106.2975 — dashboard and frame 1 use the same method; inclusive/linear would give $43.40-$105.16). Risk basis: $5,000 ticket, 15% drop share, 12-week horizon, gas + $30 deducted, FARM threshold >= $20/hour; net/hour is odds-weighted expectation.
 - P25-P75 implied-value range is on the main board frame for every shown row, beside the point estimate.
-- Odds WF gap evidence: blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259); WF trains on listings to 13 Jan 2025, tests from 23 Jan 2025 (era drift ~0.15 AUC). 14 offline variants peaked at WF 0.7211 — measured ceiling of this feature set; CEO bar blind >=0.83 / WF >=0.70 still passes.
+- Odds WF gap evidence: blind AUC 0.8643 (n=305) vs walk-forward 0.7123 (n=259); WF trains on listings to 13 Jan 2025, tests from 23 Jan 2025 (era drift ~0.15 AUC). 14 offline variants peaked at WF 0.7211 — measured ceiling of this feature set; CEO bar blind >=0.83 / WF >=0.70 is not claimed until the locked-split recount.
 
 Status: v5 H9 material revision per Yuko seq 9289: simplified hero cover (median $73.21/hour + top pick Katana DEX $293.40/hour, P25-P75 visual range bar), WF gap evidence moved to detail frame/this file, frame 3 sorted by net/hour. Ballot criteria that fell v4 vs v3: visual/controls/detail, completeness, value miss, ledger/watchlist. Not submitted; quota 5/5 intact.
 
